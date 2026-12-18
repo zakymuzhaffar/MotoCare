@@ -2,9 +2,9 @@
    Data pengguna tidak lewat sini; data ada di localStorage perangkat. */
 const CACHE = 'motocare-v1';
 const ASSETS = [
-  './', './index.html', './manifest.webmanifest', './css/app.css',
-  './js/data.js', './js/logic.js', './js/app.js',
-  './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'
+  './', './index.html', './manifest.webmanifest', './app.css',
+  './data.js', './logic.js', './app.js',
+  './icon.svg', './icon-192.png', './icon-512.png'
 ];
 
 self.addEventListener('install', (e) => {
