@@ -60,6 +60,7 @@
         tema: 'sistem',          // 'sistem' | 'terang' | 'gelap'
         satuan: 'km',            // 'km' | 'mi' — data selalu disimpan dalam km
         ukuranTeks: 'normal',    // 'normal' | 'besar' | 'sangat-besar'
+        fotoOtomatis: null,      // null = belum ditanya; true/false = pilihan pengguna
         motorAktif: null,
         sudahOnboarding: false,
         notifAktif: false,       // pengguna ingin notifikasi perangkat

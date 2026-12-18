@@ -10,6 +10,7 @@ bekerja tanpa akun: semua data tersimpan di perangkat pengguna.
 - Jadwal perawatan berdasarkan **jarak tempuh, waktu, atau keduanya**, dengan interval yang bisa diubah.
 - Status jelas dengan ikon dan teks: *Sudah lewat*, *Segera*, *Aman*, *Perlu dijadwalkan*, *Ditunda*, *Pengingat mati*.
 - Catat servis: beberapa pekerjaan sekaligus, bengkel, biaya, suku cadang, catatan, foto (opsional).
+- **Foto motor otomatis**: setelah merek dan model diisi, foto motor dicari di Wikipedia dan dipasang sendiri (dengan persetujuan sekali di awal). Bisa diganti foto sendiri atau dihapus.
 - Odometer dengan validasi dan mode **koreksi salah input**, plus pengingat bila lama tidak diperbarui.
 - Riwayat dalam daftar atau linimasa, pencarian, filter, total biaya per motor dan per bulan.
 - Ekspor CSV, cetak/simpan PDF, bagikan ringkasan, ekspor/impor cadangan JSON.
@@ -55,6 +56,19 @@ Hasilnya di folder `dist/`:
 | `motocare.html` | Satu file mandiri (±170 KB) berisi semua CSS, JS, dan ikon | Bisa dibuka langsung di browser apa pun, dikirim lewat WhatsApp/email, atau diunggah ke hosting mana pun. Tidak memuat apa pun dari internet. |
 | `situs/` | Situs PWA lengkap | Bisa **dipasang** sebagai aplikasi dan dibuka **offline**. Butuh hosting HTTPS. |
 | `motocare-situs.zip` | Isi `situs/` dalam zip | Untuk unggah drag-and-drop. |
+| `github/` | Situs PWA yang sama tanpa subfolder | Untuk diunggah lewat halaman web GitHub (*Add file → Upload files*), yang tidak bisa membuat subfolder. |
+
+### Memperbarui situs GitHub Pages
+
+Versi yang sedang online: https://zakymuzhaffar.github.io/MotoCare/ (repo `zakymuzhaffar/MotoCare`,
+Pages dari branch `main`, folder root).
+
+1. Ubah kode, lalu jalankan `build.ps1`.
+2. Buka repo di GitHub → *Add file → Upload files*.
+3. Unggah file yang berubah dari `dist/github/`, lalu *Commit changes*. Tunggu sampai halaman
+   "Processing your files…" selesai sebelum menutupnya.
+4. Situs diperbarui otomatis dalam 1–2 menit. Pengguna yang sudah memasang aplikasi mendapat versi
+   baru saat membukanya lagi dengan internet.
 
 ### Cara menaruhnya online (gratis)
 
@@ -165,7 +179,8 @@ Semua bertanda `isDemo: true` dan berlabel **Contoh** di layar. Hapus lewat bann
 
 ## Privasi
 
-- Tanpa akun; data hanya di `localStorage` perangkat. Tidak ada permintaan jaringan selain memuat file aplikasi.
+- Tanpa akun; data hanya di `localStorage` perangkat. Tidak ada permintaan jaringan selain memuat file aplikasi, kecuali fitur foto otomatis di bawah.
+- Foto motor otomatis hanya berjalan setelah pengguna menyetujuinya (bisa dimatikan di Pengaturan). Yang dikirim ke Wikipedia (`id.wikipedia.org`, lalu `en.wikipedia.org`) hanya teks merek dan model; nomor polisi dan data lain tidak dikirim. Foto yang ditemukan diperkecil lalu disimpan di perangkat, dengan tautan sumbernya.
 - Nomor polisi dan foto bersifat opsional. Foto diperkecil (maks 900 px) sebelum disimpan.
 - Pengguna dapat mengekspor (JSON/CSV) dan menghapus semua data dari Pengaturan.
 - Menghapus data situs di browser juga menghapus data MotoCare; ingatkan pengguna untuk mengekspor cadangan.

@@ -357,7 +357,7 @@
     }
     h += '<div class="home-grid"><div>';
     h += '<section class="dash" aria-labelledby="dash-name"><div class="dash-top"><div><div class="dash-name" id="dash-name">' + esc(v.nama) + demoChip(v) + '</div>' +
-      '<div class="dash-sub">' + esc(vehicleDesc(v)) + (v.plat ? ' (' + esc(v.plat) + ')' : '') + '</div></div></div>' +
+      '<div class="dash-sub">' + esc(vehicleDesc(v)) + (v.plat ? ' (' + esc(v.plat) + ')' : '') + '</div></div>' + (v.foto ? '<img class="dash-photo" src="' + esc(v.foto) + '" alt="Foto ' + esc(v.nama) + '">' : '') + '</div>' +
       '<div class="label">' + icon('gauge').replace('<svg', '<svg width="18" height="18"') + 'Odometer terakhir</div>' + odoDigits(v.odometer) +
       '<div class="dash-sub">Diperbarui ' + (v.odometerAt ? L.fmtDate(v.odometerAt) + ' (' + L.relDays(v.odometerAt) + ')' : 'belum pernah') + '</div>' +
       (stale ? '<div class="dash-note" role="note">' + icon('clock') + '<span>Odometer belum diperbarui selama ' + staleDays + ' hari. Perbarui agar jadwal berbasis kilometer tetap tepat.</span></div>' : '') +
@@ -367,7 +367,7 @@
     h += '<div class="vpicker" role="group" aria-label="Pilih motor">' + state.vehicles.map((x) => {
       const n = schedulesWithStatus(x.id).filter((y) => y.r.status === 'lewat' || y.r.status === 'segera').length;
       return '<button type="button" class="vcard" data-action="select-vehicle" data-id="' + x.id + '" aria-pressed="' + (x.id === v.id) + '">' +
-        '<span class="vc-name">' + esc(x.nama) + demoChip(x) + '</span><span class="muted small">' + esc(vehicleDesc(x)) + '</span>' +
+        (x.foto ? '<img class="vc-photo" src="' + esc(x.foto) + '" alt="">' : '') + '<span class="vc-name">' + esc(x.nama) + demoChip(x) + '</span><span class="muted small">' + esc(vehicleDesc(x)) + '</span>' +
         (x.id === v.id ? '<span class="vc-sel">' + icon('check') + 'Dipilih</span>' : '<span class="small muted">' + (n ? n + ' perlu perhatian' : 'Tidak ada yang mendesak') + '</span>') + '</button>';
     }).join('') + '<a class="vcard add" href="#/kendaraan/baru">' + icon('plus') + 'Tambah motor</a></div>';
     h += '</div><div>';
@@ -740,13 +740,13 @@
     const act = activeVehicle();
     h += '<div class="list">' + state.vehicles.map((v) => {
       const isAct = v.id === act.id;
-      return '<div style="padding:16px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h2>' + esc(v.nama) + demoChip(v) + '</h2>' +
+      return '<div style="padding:16px"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">' + (v.foto ? '<img class="vlist-photo" src="' + esc(v.foto) + '" alt="Foto ' + esc(v.nama) + '">' : '') + '<div style="flex:1;min-width:0"><h2>' + esc(v.nama) + demoChip(v) + '</h2>' +
         '<p class="muted">' + esc(vehicleDesc(v)) + ', ' + esc(D.JENIS_LABEL[v.jenis] || '') + (v.plat ? ' (' + esc(v.plat) + ')' : '') + '</p></div>' +
         (isAct ? '<span class="status st-aman">' + icon('check') + 'Sedang dipilih</span>' : '') + '</div>' +
         '<p style="margin-top:8px">Odometer <strong class="num">' + dist(v.odometer) + '</strong> <span class="muted small">(diperbarui ' + (v.odometerAt ? L.fmtDate(v.odometerAt) : '—') + ')</span></p>' +
         '<div class="btn-row" style="margin-top:12px">' + (isAct ? '' : '<button type="button" class="btn small" data-action="select-vehicle" data-id="' + v.id + '">' + icon('check') + 'Pilih motor ini</button>') +
         '<button type="button" class="btn small" data-action="odometer" data-id="' + v.id + '">' + icon('gauge') + 'Perbarui odometer</button>' +
-        '<a class="btn small" href="#/kendaraan/' + v.id + '/edit">' + icon('edit') + 'Ubah data</a></div></div>';
+        '<a class="btn small" href="#/kendaraan/' + v.id + '/edit">' + icon(v.foto ? 'edit' : 'camera') + (v.foto ? 'Ubah data' : 'Ubah data / tambah foto') + '</a></div></div>';
     }).join('') + '</div>';
     return h;
   }
@@ -757,6 +757,7 @@
       '<div class="field" data-field="jenis"><div class="lbl">Jenis motor</div>' + ch('jenis', [['matic', 'Matic'], ['bebek', 'Bebek'], ['sport', 'Sport / kopling']]) + '</div>' +
       '<div class="grid-2"><div class="field"><label for="' + prefix + 'merek">Merek <span class="opt">(opsional)</span></label><input type="text" id="' + prefix + 'merek" name="merek" data-bind="vf:merek" value="' + esc(f.merek) + '" maxlength="30"></div>' +
       '<div class="field"><label for="' + prefix + 'model">Model <span class="opt">(opsional)</span></label><input type="text" id="' + prefix + 'model" name="model" data-bind="vf:model" value="' + esc(f.model) + '" maxlength="40"></div></div>' +
+      '<div id="foto-block">' + photoBlock(f) + '</div>' +
       '<div class="grid-2"><div class="field"><label for="' + prefix + 'tahun">Tahun <span class="opt">(opsional)</span></label><input type="number" inputmode="numeric" id="' + prefix + 'tahun" name="tahun" data-bind="vf:tahun" min="1950" max="' + (new Date().getFullYear() + 1) + '" value="' + esc(f.tahun) + '"></div>' +
       '<div class="field"><label for="' + prefix + 'tgl">Tanggal beli <span class="opt">(opsional)</span></label><input type="date" id="' + prefix + 'tgl" name="tglBeli" data-bind="vf:tglBeli" max="' + L.todayISO() + '" value="' + esc(f.tglBeli) + '"></div></div>' +
       '<div class="field"><label for="' + prefix + 'plat">Nomor polisi <span class="opt">(opsional)</span></label><input type="text" id="' + prefix + 'plat" name="plat" data-bind="vf:plat" value="' + esc(f.plat) + '" maxlength="14" autocomplete="off" style="text-transform:uppercase"><p class="hint">Hanya disimpan di perangkat ini.</p></div>' +
@@ -764,7 +765,7 @@
   }
 
   function blankVehicleForm() {
-    return { key: 'new', id: null, step: 1, nama: '', jenis: 'matic', merek: '', model: '', tahun: '', tglBeli: '', plat: '', radiator: 'tidaktahu', odo: '', types: null, mulai: 'sekarang' };
+    return { key: 'new', id: null, step: 1, nama: '', jenis: 'matic', merek: '', model: '', tahun: '', tglBeli: '', plat: '', radiator: 'tidaktahu', odo: '', types: null, mulai: 'sekarang', foto: '', fotoSumber: null };
   }
 
   function pageVehicleNew() {
@@ -772,6 +773,7 @@
       const d = L.drafts.get('vehicle');
       ui.restoredDraft = !!d;
       ui.vf = d ? Object.assign(blankVehicleForm(), d) : blankVehicleForm();
+      ui.photo = { status: 'idle' };
     }
     const f = ui.vf;
     const titles = ['Data motor', 'Odometer saat ini', 'Perawatan yang dilacak'];
@@ -805,7 +807,8 @@
     const v = vehicleById(id);
     if (!v) return '<div class="state-block"><h1>Motor tidak ditemukan</h1><a class="btn primary" href="#/kendaraan">Ke daftar kendaraan</a></div>';
     if (!ui.vf || ui.vf.key !== 'edit:' + id) {
-      ui.vf = { key: 'edit:' + id, id, nama: v.nama, jenis: v.jenis, merek: v.merek || '', model: v.model || '', tahun: v.tahun || '', tglBeli: v.tglBeli || '', plat: v.plat || '', radiator: v.radiator || 'tidaktahu' };
+      ui.vf = { key: 'edit:' + id, id, nama: v.nama, jenis: v.jenis, merek: v.merek || '', model: v.model || '', tahun: v.tahun || '', tglBeli: v.tglBeli || '', plat: v.plat || '', radiator: v.radiator || 'tidaktahu', foto: v.foto || '', fotoSumber: v.fotoSumber || null };
+      ui.photo = { status: 'idle' };
     }
     return '<div class="page-head"><div><a class="btn small ghost" href="#/kendaraan" style="margin-left:-10px">' + icon('back') + 'Kendaraan</a><h1 style="margin-top:6px">Ubah ' + esc(v.nama) + demoChip(v) + '</h1></div></div>' +
       '<form class="form" data-form="vehicle-edit" data-id="' + id + '" novalidate>' + vehicleFields(ui.vf, 've-') +
@@ -869,7 +872,8 @@
       '<details class="disclosure"><summary>Data apa saja yang disimpan?</summary><ul style="margin:0 0 14px;padding-left:20px">' +
       '<li>Data motor: nama panggilan, merek, model, tahun, jenis, tanggal beli, dan nomor polisi (opsional).</li><li>Riwayat odometer beserta tanggalnya.</li>' +
       '<li>Jadwal perawatan dan pengaturan pengingat.</li><li>Catatan servis: tanggal, pekerjaan, bengkel, biaya, suku cadang, catatan, dan foto (opsional).</li>' +
-      '<li>Pengaturan tampilan dan pengingat.</li></ul><p class="small muted" style="margin-bottom:14px">Menghapus data situs di pengaturan browser juga menghapus data MotoCare. Ekspor cadangan secara berkala.</p></details>' +
+      '<li>Pengaturan tampilan dan pengingat.</li><li>Foto motor (opsional): foto Anda sendiri, atau foto dari Wikipedia yang dicari otomatis. Untuk pencarian itu, hanya merek dan model yang dikirim ke Wikipedia.</li></ul><p class="small muted" style="margin-bottom:14px">Menghapus data situs di pengaturan browser juga menghapus data MotoCare. Ekspor cadangan secara berkala.</p></details>' +
+      '<label class="switch"><span><strong>Cari foto motor otomatis</strong><br><span class="small muted">Saat merek dan model diisi, foto dicari di Wikipedia. Hanya merek dan model yang dikirim.</span></span><input type="checkbox" data-setting-bool="fotoOtomatis"' + (st.fotoOtomatis ? ' checked' : '') + '></label>' +
       '<div class="btn-row"><button type="button" class="btn" data-action="export-json">' + icon('download') + 'Ekspor cadangan (JSON)</button>' +
       '<label class="btn">' + icon('upload') + 'Impor cadangan<input type="file" accept="application/json,.json" data-import class="sr"></label>' +
       '<button type="button" class="btn" data-action="export-csv-all">' + icon('download') + 'Ekspor riwayat (CSV)</button></div>' +
@@ -885,6 +889,7 @@
   // SETELAH RENDER & EVENT
   // =====================================================================
   function afterRender(route) {
+    if (route.parts[0] === 'kendaraan' && ui.vf && $('#foto-block') && !ui.vf.foto && ui.photo && ui.photo.status === 'idle') schedulePhotoSearch();
     if (route.parts[0] === 'jadwal' && route.parts[1]) syncDasar();
     const sel = $('.vpicker [aria-pressed="true"]');
     if (sel) sel.parentElement.scrollLeft = Math.max(0, sel.offsetLeft - sel.parentElement.offsetLeft - 8);
@@ -962,6 +967,18 @@
       case 'discard-vdraft': L.drafts.clear('vehicle'); ui.vf = blankVehicleForm(); ui.restoredDraft = false; render(); break;
       case 'cancel-vehicle': L.drafts.clear('vehicle'); ui.vf = null; break;
       case 'vstep-back': ui.vf.step = Math.max(1, ui.vf.step - 1); L.drafts.set('vehicle', ui.vf); render(); break;
+      case 'photo-consent': {
+        const yes = el.dataset.v === 'ya';
+        if (commit((st) => { st.settings.fotoOtomatis = yes; }) && ui.vf) { if (yes) runPhotoSearch(photoQuery(ui.vf)); else refreshPhotoBlock(); }
+        break;
+      }
+      case 'photo-search': if (ui.vf && photoQuery(ui.vf)) runPhotoSearch(photoQuery(ui.vf)); break;
+      case 'photo-remove':
+        if (!ui.vf) break;
+        ui.photo = { status: 'removed', query: photoQuery(ui.vf) };
+        ui.vf.foto = ''; ui.vf.fotoSumber = null; persistDraft('vf'); refreshPhotoBlock();
+        toast('Foto dihapus dari isian. Simpan untuk menerapkan.');
+        break;
       case 'remove-photo': ui.sf.foto.splice(Number(el.dataset.i), 1); saveServiceDraft(); render(); break;
       case 'hview': ui.riwayatView = el.dataset.v; render(); break;
       case 'reset-filter': ui.filters = { motor: 'all', jenis: 'all', dari: '', sampai: '', bengkel: 'all', q: '' }; render(); break;
@@ -1015,7 +1032,10 @@
     }
     if (t.dataset.settingBool) {
       const k = t.dataset.settingBool;
-      if (commit((st) => { st.settings[k] = t.checked; })) { toast(t.checked ? 'Notifikasi perangkat dinyalakan.' : 'Notifikasi perangkat dimatikan.'); if (t.checked) checkNotifications(); }
+      if (commit((st) => { st.settings[k] = t.checked; })) {
+        if (k === 'notifAktif') { toast(t.checked ? 'Notifikasi perangkat dinyalakan.' : 'Notifikasi perangkat dimatikan.'); if (t.checked) checkNotifications(); }
+        else toast(t.checked ? 'Foto motor otomatis dinyalakan.' : 'Foto motor otomatis dimatikan.');
+      }
       return;
     }
     if (t.dataset.toggle) {
@@ -1036,6 +1056,7 @@
       return;
     }
     if (t.matches('[data-photo]')) { addPhotos(t.files); return; }
+    if (t.matches('[data-vphoto]')) { setOwnVehiclePhoto(t.files[0]); return; }
     if (t.matches('[data-import]')) { importBackup(t.files[0]); t.value = ''; return; }
     if (t.dataset.filter && t.dataset.filter !== 'q') { ui.filters[t.dataset.filter] = t.value; ui.filterOpen = true; render(); }
   });
@@ -1044,6 +1065,7 @@
   document.addEventListener('input', (e) => {
     const t = e.target;
     if (t.dataset.bind && t.type !== 'radio') bindValue(t);
+    if (t.dataset.bind === 'vf:merek' || t.dataset.bind === 'vf:model') schedulePhotoSearch();
     if (t.dataset.filter === 'q') {
       ui.filters.q = t.value;
       const box = $('#history-results');
@@ -1247,7 +1269,7 @@
       const v = {
         id: L.uid(), nama: f.nama.trim(), merek: f.merek.trim(), model: f.model.trim(), tahun: f.tahun ? Number(f.tahun) : null,
         plat: f.plat.trim().toUpperCase(), tglBeli: f.tglBeli || null, odometer: toKm(f.odo), odometerAt: L.todayISO(),
-        jenis: f.jenis, radiator: f.radiator, isDemo: false, createdAt: L.todayISO()
+        jenis: f.jenis, radiator: f.radiator, foto: f.foto || '', fotoSumber: f.foto ? f.fotoSumber : null, isDemo: false, createdAt: L.todayISO()
       };
       const schs = (f.types || []).map((tid) => newSchedule(v, tid, null, f.mulai === 'sekarang'));
       const ok = commit((st) => {
@@ -1274,7 +1296,7 @@
     if (!validateVehicleBasics(form, f)) return focusFirstError(form);
     const snap = commit((st) => {
       const v = st.vehicles.find((x) => x.id === f.id);
-      Object.assign(v, { nama: f.nama.trim(), jenis: f.jenis, merek: f.merek.trim(), model: f.model.trim(), tahun: f.tahun ? Number(f.tahun) : null, tglBeli: f.tglBeli || null, plat: String(f.plat || '').trim().toUpperCase(), radiator: f.radiator });
+      Object.assign(v, { nama: f.nama.trim(), jenis: f.jenis, merek: f.merek.trim(), model: f.model.trim(), tahun: f.tahun ? Number(f.tahun) : null, tglBeli: f.tglBeli || null, plat: String(f.plat || '').trim().toUpperCase(), radiator: f.radiator, foto: f.foto || '', fotoSumber: f.foto ? f.fotoSumber : null });
     });
     if (!snap) return;
     ui.vf = null;
@@ -1320,6 +1342,144 @@
     ui.sf = null; ui.vf = null;
     go('#/');
     toast('Semua data dihapus.', { undo: () => restore(snap, 'Data dikembalikan.') });
+  }
+
+  // ---------- Foto motor otomatis ----------
+  // Saat merek dan model terisi, MotoCare mencari foto di Wikipedia (setelah pengguna setuju sekali),
+  // lalu menyimpannya sebagai JPEG kecil di perangkat. Hanya merek dan model yang dikirim.
+  let photoTimer = null;
+  function photoQuery(f) {
+    const m = String(f.merek || '').trim(), md = String(f.model || '').trim();
+    return m.length >= 2 && md.length >= 2 ? m + ' ' + md : '';
+  }
+  const uploadBtn = (label) => '<label class="btn small">' + icon('camera') + label + '<input type="file" accept="image/*" data-vphoto class="sr"></label>';
+
+  function photoBlock(f) {
+    const ps = ui.photo || {};
+    const q = photoQuery(f);
+    const consent = state.settings.fotoOtomatis;
+    let h = '<div class="field" data-field="foto"><div class="lbl">Foto motor <span class="opt">(opsional)</span></div>';
+    if (f.foto) {
+      const src = f.fotoSumber || {};
+      return h + '<div class="vphoto-edit"><img src="' + esc(f.foto) + '" alt="Foto ' + esc(f.nama || 'motor') + '"><div>' +
+        (src.jenis === 'wikipedia'
+          ? '<p class="small">Dipasang otomatis dari Wikipedia: <a href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.judul) + '</a>. Tahun atau warnanya bisa berbeda dengan motor Anda.</p>'
+          : '<p class="small">Foto dari perangkat Anda.</p>') +
+        '<div class="btn-row" style="margin-top:8px">' + uploadBtn('Ganti dengan foto sendiri') +
+        '<button type="button" class="btn small" data-action="photo-remove">' + icon('trash') + 'Hapus foto</button></div></div></div></div>';
+    }
+    if (ps.status === 'loading') {
+      h += '<div class="note" role="status"><div class="spinner" style="width:20px;height:20px;border-width:3px;flex:none"></div><span>Mencari foto ' + esc(ps.query) + ' di Wikipedia…</span></div>';
+    } else if (q && consent == null) {
+      h += '<div class="note">' + icon('camera') + '<div>Pasang foto motor otomatis dari Wikipedia berdasarkan merek dan model? Hanya merek dan model yang dikirim, bukan nomor polisi atau data lain.' +
+        '<div class="btn-row"><button type="button" class="btn small primary" data-action="photo-consent" data-v="ya">Ya, cari otomatis</button><button type="button" class="btn small" data-action="photo-consent" data-v="tidak">Tidak</button></div></div></div>';
+    } else if (ps.status === 'none' && ps.query === q) {
+      h += '<div class="note">' + icon('info') + '<span>Foto untuk "' + esc(q) + '" tidak ditemukan. Periksa ejaan merek dan model, atau unggah foto sendiri.</span></div>';
+    } else if (ps.status === 'error' && ps.query === q) {
+      h += '<div class="note warn">' + icon('alert') + '<span>Foto tidak bisa dicari: ' + esc(ps.err) + '</span></div>';
+    } else if (!q) {
+      h += '<p class="hint">' + (consent === false ? 'Unggah foto motor Anda, atau isi merek dan model lalu ketuk "Cari foto otomatis".' : 'Isi merek dan model, foto motor akan dicari dan dipasang otomatis. Anda juga bisa mengunggah foto sendiri.') + '</p>';
+    }
+    const canSearch = q && ps.status !== 'loading' && (consent === false || ps.status === 'removed' || ps.status === 'error' || ps.status === 'none');
+    h += '<div class="btn-row">' + uploadBtn('Unggah foto sendiri') +
+      (canSearch ? '<button type="button" class="btn small" data-action="photo-search">' + icon('search') + (ps.status === 'error' ? 'Coba lagi' : 'Cari foto otomatis') + '</button>' : '') + '</div>';
+    return h + '</div>';
+  }
+  function refreshPhotoBlock() {
+    const el = $('#foto-block');
+    if (el && ui.vf) el.innerHTML = photoBlock(ui.vf);
+  }
+  function schedulePhotoSearch() {
+    clearTimeout(photoTimer);
+    const f = ui.vf;
+    if (!f) return;
+    const q = photoQuery(f);
+    const ps = ui.photo || {};
+    // Foto otomatis hanya berlaku untuk merek/model yang dicari; lepas bila isian berubah.
+    if (f.fotoSumber && f.fotoSumber.jenis === 'wikipedia' && f.fotoSumber.query !== q) { f.foto = ''; f.fotoSumber = null; persistDraft('vf'); }
+    const own =f.foto && (!f.fotoSumber || f.fotoSumber.jenis !== 'wikipedia');
+    const same = f.fotoSumber && f.fotoSumber.query === q;
+    if (!q || own || same || state.settings.fotoOtomatis !== true || (ps.status === 'removed' && ps.query === q)) {
+      // Merek/model dikosongkan: foto otomatis lama tidak berlaku lagi.
+      if (!q && f.fotoSumber && f.fotoSumber.jenis === 'wikipedia') { f.foto = ''; f.fotoSumber = null; persistDraft('vf'); }
+      refreshPhotoBlock();
+      return;
+    }
+    photoTimer = setTimeout(() => runPhotoSearch(q), 900);
+  }
+  async function runPhotoSearch(q) {
+    const f = ui.vf;
+    if (!f || !q) return;
+    clearTimeout(photoTimer);
+    // Foto otomatis lama milik merek/model lain tidak lagi cocok: lepas sebelum mencari yang baru.
+    if (f.fotoSumber && f.fotoSumber.jenis === 'wikipedia') { f.foto = ''; f.fotoSumber = null; persistDraft('vf'); }
+    ui.photo = { status: 'loading', query: q };
+    refreshPhotoBlock();
+    try {
+      const hit = await searchWikiPhoto(String(f.merek).trim(), String(f.model).trim());
+      if (ui.vf !== f || photoQuery(f) !== q) return; // isian berubah saat mencari
+      if (!hit) { ui.photo = { status: 'none', query: q }; refreshPhotoBlock(); return; }
+      const data = await imageToDataURL(hit.src).catch(() => hit.src);
+      if (ui.vf !== f || photoQuery(f) !== q) return;
+      f.foto = data;
+      f.fotoSumber = { jenis: 'wikipedia', judul: hit.title, url: hit.url, query: q };
+      ui.photo = { status: 'found', query: q };
+      persistDraft('vf');
+      refreshPhotoBlock();
+      toast('Foto ' + hit.title + ' dipasang otomatis.');
+    } catch (e) {
+      if (ui.vf !== f) return;
+      ui.photo = { status: 'error', query: q, err: navigator.onLine === false ? 'perangkat sedang offline. Sambungkan internet, lalu coba lagi.' : 'layanan foto tidak dapat dihubungi. Periksa internet, lalu coba lagi, atau unggah foto sendiri.' };
+      refreshPhotoBlock();
+    }
+  }
+  async function searchWikiPhoto(merek, model) {
+    const key = model.toLowerCase().split(/\s+/)[0];
+    const tries = [['id', merek + ' ' + model], ['en', merek + ' ' + model + ' motorcycle']];
+    for (const [lang, q] of tries) {
+      const url = 'https://' + lang + '.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=5' +
+        '&prop=pageimages%7Cinfo&inprop=url&piprop=thumbnail&pithumbsize=640&gsrsearch=' + encodeURIComponent(q);
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const j = await res.json();
+      const pages = Object.values((j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index);
+      // Hanya terima halaman yang judulnya memuat nama model, agar tidak memasang foto motor lain.
+      const hit = pages.find((p) => p.thumbnail && p.title.toLowerCase().includes(key));
+      if (hit) return { src: hit.thumbnail.source, title: hit.title, url: hit.fullurl || ('https://' + lang + '.wikipedia.org/wiki/' + encodeURIComponent(hit.title)) };
+    }
+    return null;
+  }
+  function imageToDataURL(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const s = Math.min(1, 520 / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * s);
+          c.height = Math.round(img.height * s);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.72));
+        } catch (e) { reject(e); }
+      };
+      img.onerror = () => reject(new Error('gambar gagal dimuat'));
+      img.src = src;
+    });
+  }
+  function setOwnVehiclePhoto(file) {
+    if (!file || !ui.vf) return;
+    const f = ui.vf;
+    compressImage(file).then((url) => {
+      if (!url) { toast('File itu bukan gambar yang bisa dibaca. Pilih foto JPG atau PNG.', { type: 'err' }); return; }
+      clearTimeout(photoTimer);
+      f.foto = url;
+      f.fotoSumber = { jenis: 'pengguna' };
+      ui.photo = { status: 'idle' };
+      persistDraft('vf');
+      refreshPhotoBlock();
+      toast('Foto motor dipasang. Simpan untuk menerapkan.');
+    });
   }
 
   // ---------- Foto ----------
