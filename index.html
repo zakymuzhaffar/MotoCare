@@ -2,38 +2,103 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>MotoCare — Catatan Perawatan Motor</title>
-  <meta name="claude:search" content="MotoCare adalah aplikasi pencatat perawatan motor berbahasa Indonesia. Pengguna menambah motor, memperbarui odometer, mengatur jadwal servis berdasarkan kilometer atau waktu, mencatat servis dan biaya, lalu melihat riwayat. Tampilannya seperti panel instrumen motor berwarna navy dengan aksen amber, dengan navigasi bawah di ponsel. Mirip buku servis digital atau pengingat ganti oli.">
-  <meta name="description" content="Catat servis motor, pantau odometer, dan lihat jadwal perawatan berikutnya. Data tersimpan di perangkat Anda.">
-  <meta name="theme-color" content="#14213D">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="MotoCare">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MotoCare sekarang MotoPit</title>
+  <meta name="theme-color" content="#060F1C">
+  <link rel="canonical" href="https://motopit.github.io/">
+  <link rel="icon" href="https://motopit.github.io/icon-192.png" type="image/png">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 18px;
+      background: #060F1C; color: #EEF2F8; font: 1.0625rem/1.55 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+    main { width: 100%; max-width: 460px; text-align: center; }
+    img { width: 132px; height: 132px; border-radius: 26px; display: block; margin: 0 auto 20px; }
+    h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 10px; }
+    .pit { color: #FF7A26; }
+    p { margin: 0 0 14px; color: #C3CCDB; }
+    a { color: #FF9A55; }
+    .box { text-align: left; background: #111D33; border: 1px solid #22314F; border-radius: 18px; padding: 18px; margin: 18px 0; }
+    .box h2 { font-size: 1.05rem; margin: 0 0 8px; color: #EEF2F8; }
+    ol { margin: 0; padding-left: 22px; color: #C3CCDB; }
+    li { margin: 6px 0; }
+    .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin-top: 12px;
+      border-radius: 14px; border: 1px solid #2E3F63; background: transparent; color: #EEF2F8; font: inherit; font-weight: 600;
+      text-decoration: none; cursor: pointer; }
+    .btn.primary { background: #F56A10; border-color: #F56A10; color: #0B1220; }
+    .btn:focus-visible { outline: 3px solid #7AA7FF; outline-offset: 2px; }
+    .small { font-size: 0.92rem; }
+    [hidden] { display: none !important; }
+  </style>
 </head>
 <body>
-  <a class="skip" href="#view">Lewati ke konten</a>
-  <div class="shell">
-    <nav class="nav" id="nav" aria-label="Navigasi utama"></nav>
-    <div class="col">
-      <header class="topbar" id="topbar"></header>
-      <main id="view" class="view" tabindex="-1">
-        <div class="state-block" role="status">
-          <div class="spinner" aria-hidden="true"></div>
-          <p>Memuat data…</p>
-        </div>
-      </main>
-    </div>
-  </div>
-  <div id="sheet-root"></div>
-  <div id="toast-root" class="toast-root" aria-live="polite"></div>
-  <noscript><p style="padding:24px">MotoCare membutuhkan JavaScript. Aktifkan JavaScript di browser Anda, lalu muat ulang halaman.</p></noscript>
-  <script src="data.js"></script>
-  <script src="logic.js"></script>
-  <script src="app.js"></script>
+  <main>
+    <img src="https://motopit.github.io/logo.png" alt="Logo MotoPit" width="132" height="132">
+    <h1>MotoCare sekarang bernama Moto<span class="pit">Pit</span></h1>
+    <p>Alamat barunya <a id="link-baru" href="https://motopit.github.io/">motopit.github.io</a>.</p>
+
+    <section id="tanpa-data">
+      <p id="status" role="status">Mengalihkan ke MotoPit…</p>
+      <a class="btn primary" id="buka-1" href="https://motopit.github.io/">Buka MotoPit</a>
+    </section>
+
+    <section id="ada-data" hidden>
+      <div class="box">
+        <h2>Data Anda masih tersimpan di alamat lama ini</h2>
+        <p class="small">Data tidak ikut pindah sendiri karena tersimpan per alamat situs. Pindahkan dengan 3 langkah:</p>
+        <ol class="small">
+          <li>Ketuk <strong>Unduh cadangan</strong> di bawah.</li>
+          <li>Ketuk <strong>Buka MotoPit</strong>.</li>
+          <li>Di MotoPit, buka <strong>Pengaturan → Impor cadangan</strong>, lalu pilih file yang tadi diunduh.</li>
+        </ol>
+        <p class="small" id="ringkas" style="margin:10px 0 0"></p>
+      </div>
+      <button type="button" class="btn primary" id="unduh">Unduh cadangan</button>
+      <a class="btn" id="buka-2" href="https://motopit.github.io/">Buka MotoPit</a>
+      <p class="small" id="unduh-status" role="status" style="margin-top:12px"></p>
+    </section>
+  </main>
+  <script>
+    (function () {
+      var TUJUAN = 'https://motopit.github.io/' + (location.hash || '');
+      ['link-baru', 'buka-1', 'buka-2'].forEach(function (id) { document.getElementById(id).href = TUJUAN; });
+
+      // Hapus service worker dan cache versi lama agar alamat ini tidak lagi membuka aplikasi lama.
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) { regs.forEach(function (r) { r.unregister(); }); }).catch(function () {});
+      }
+      if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
+
+      var raw = null, state = null;
+      try { raw = localStorage.getItem('motocare.v1'); } catch (e) {}
+      try { state = raw ? JSON.parse(raw) : null; } catch (e) {}
+      var milikSendiri = function (x) { return x && !x.isDemo; };
+      var motor = state && Array.isArray(state.vehicles) ? state.vehicles.filter(milikSendiri).length : 0;
+      var servis = state && Array.isArray(state.services) ? state.services.filter(milikSendiri).length : 0;
+      var adaData = !!raw && (motor > 0 || servis > 0 || !state);
+
+      if (!adaData) {
+        // Tidak ada data milik pengguna di sini: langsung pindah.
+        setTimeout(function () { location.replace(TUJUAN); }, 1200);
+        return;
+      }
+
+      document.getElementById('tanpa-data').hidden = true;
+      document.getElementById('ada-data').hidden = false;
+      document.getElementById('ringkas').textContent = state
+        ? 'Tersimpan di sini: ' + motor + ' motor dan ' + servis + ' catatan servis.'
+        : 'Data di sini tidak bisa dibaca utuh, tetapi tetap bisa diunduh untuk disimpan.';
+
+      document.getElementById('unduh').addEventListener('click', function () {
+        var isi = state ? JSON.stringify(state, null, 2) : raw;
+        var nama = 'motopit-cadangan-' + new Date().toISOString().slice(0, 10) + (state ? '.json' : '.txt');
+        var url = URL.createObjectURL(new Blob([isi], { type: state ? 'application/json' : 'text/plain' }));
+        var a = document.createElement('a');
+        a.href = url; a.download = nama; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        document.getElementById('unduh-status').textContent = 'File ' + nama + ' diunduh. Sekarang buka MotoPit dan impor file itu.';
+      });
+    })();
+  </script>
 </body>
 </html>
